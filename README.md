@@ -146,7 +146,7 @@ Após o seed, você verá:
 ✅ Municípios criados
 ✅ Políticas criadas
 ✅ Programas criados
-✅ Usuário admin criado  →  email: admin@seduc.mt.gov.br | senha: Admin@123
+✅ Usuário admin criado  
 🎉 Seed concluído com sucesso!
 ```
 
