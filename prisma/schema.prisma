@@ -1,0 +1,241 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─── Enums ────────────────────────────────────────────────────────────────────
+
+enum Role {
+  ADMIN
+  GESTOR
+  ANALISTA
+  USUARIO
+}
+
+enum TipoAbrangencia {
+  TODOS_MUNICIPIOS
+  UNICO_MUNICIPIO
+  TODOS_MUNICIPIOS_DRE
+  MUNICIPIOS_SELECIONADOS
+}
+
+enum TipoStatus {
+  EM_ANALISE
+  APROVADO
+  REPROVADO
+  FINALIZADO
+  EM_VALIDACAO
+  EM_EXECUCAO
+}
+
+// ─── Área ─────────────────────────────────────────────────────────────────────
+
+model Area {
+  id        Int    @id @default(autoincrement())
+  descricao String @db.VarChar(100)
+
+  usuarios  User[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("areas")
+}
+
+// ─── Nível ────────────────────────────────────────────────────────────────────
+
+model Nivel {
+  id        Int    @id @default(autoincrement())
+  descricao String @db.VarChar(100)
+  valor     Int
+
+  usuarios  User[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("niveis")
+}
+
+// ─── DRE ──────────────────────────────────────────────────────────────────────
+
+model DRE {
+  id         Int         @id @default(autoincrement())
+  nome       String      @db.VarChar(150)
+
+  municipios Municipio[]
+
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+
+  @@map("dres")
+}
+
+// ─── Município ────────────────────────────────────────────────────────────────
+
+model Municipio {
+  id    Int    @id @default(autoincrement())
+  nome  String @db.VarChar(150)
+
+  dreId Int
+  dre   DRE    @relation(fields: [dreId], references: [id])
+
+  abrangencias Abrangencia[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("municipios")
+}
+
+// ─── Política ─────────────────────────────────────────────────────────────────
+
+model Politica {
+  id   Int    @id @default(autoincrement())
+  nome String @db.VarChar(200)
+
+  demandas Demanda[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("politicas")
+}
+
+// ─── Programa ─────────────────────────────────────────────────────────────────
+
+model Programa {
+  id   Int    @id @default(autoincrement())
+  nome String @db.VarChar(200)
+
+  demandas Demanda[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("programas")
+}
+
+// ─── Usuário ──────────────────────────────────────────────────────────────────
+
+model User {
+  id               Int       @id @default(autoincrement())
+  nome             String    @db.VarChar(150)
+  cpf              String    @unique @db.VarChar(14)
+  email            String    @unique @db.VarChar(255)
+  contato          String?   @db.VarChar(20)
+  role             Role      @default(USUARIO)
+  passwordHash     String
+  resetToken       String?
+  resetTokenExpiry DateTime?
+  ativo            Boolean   @default(true)
+
+  areaId  Int
+  area    Area  @relation(fields: [areaId], references: [id])
+
+  nivelId Int
+  nivel   Nivel @relation(fields: [nivelId], references: [id])
+
+  demandas         Demanda[]          @relation("DemandaCriador")
+  demandasAtrib    Demanda[]          @relation("DemandaResponsavel")
+  historicoAcoes   DemandaHistorico[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("users")
+}
+
+// ─── Abrangência ──────────────────────────────────────────────────────────────
+
+model Abrangencia {
+  id   Int             @id @default(autoincrement())
+  tipo TipoAbrangencia
+
+  municipioId Int?
+  municipio   Municipio? @relation(fields: [municipioId], references: [id])
+
+  demandas Demanda[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("abrangencias")
+}
+
+// ─── Status ───────────────────────────────────────────────────────────────────
+
+model Status {
+  id   Int        @id @default(autoincrement())
+  tipo TipoStatus @unique
+
+  demandas Demanda[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("status")
+}
+
+// ─── Demanda ──────────────────────────────────────────────────────────────────
+
+model Demanda {
+  id                   Int      @id @default(autoincrement())
+  titulo               String   @db.VarChar(200)
+  objetivo             String   @db.Text
+  justificativa        String   @db.Text
+  canalUtilizado       String   @db.VarChar(100)
+  entregasVerificaveis String   @db.Text
+  dataInicio           DateTime
+  dataTermino          DateTime
+  orientacoes          String?  @db.VarChar(200)
+
+  userId Int
+  user   User @relation("DemandaCriador", fields: [userId], references: [id])
+
+  responsavelId Int?
+  responsavel   User? @relation("DemandaResponsavel", fields: [responsavelId], references: [id])
+
+  politicaId Int
+  politica   Politica @relation(fields: [politicaId], references: [id])
+
+  programaId Int
+  programa   Programa @relation(fields: [programaId], references: [id])
+
+  abrangenciaId Int
+  abrangencia   Abrangencia @relation(fields: [abrangenciaId], references: [id])
+
+  statusId Int
+  status   Status @relation(fields: [statusId], references: [id])
+
+  historico DemandaHistorico[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("demandas")
+}
+
+// ─── Histórico de Demanda ─────────────────────────────────────────────────────
+
+model DemandaHistorico {
+  id        Int    @id @default(autoincrement())
+  acao      String @db.VarChar(100)
+  descricao String @db.Text
+  statusDe  String? @db.VarChar(50)
+  statusPara String? @db.VarChar(50)
+
+  demandaId Int
+  demanda   Demanda @relation(fields: [demandaId], references: [id])
+
+  userId Int
+  user   User @relation(fields: [userId], references: [id])
+
+  createdAt DateTime @default(now())
+
+  @@map("demanda_historico")
+}
