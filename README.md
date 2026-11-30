@@ -31,8 +31,12 @@ Antes de começar, instale na sua máquina:
 Abra o terminal no VS Code (`Ctrl + '`) e execute:
 
 ```bash
-git clone https://github.com/SEU_USUARIO/gestao-demandas.git
-cd gestao-demandas
+git init
+git add README.md
+git commit -m "first commit"
+git branch -M main
+git remote add origin https://github.com/sgdsarc-cmd/system.git
+git push -u origin main
 ```
 
 ---
@@ -104,9 +108,7 @@ GMAIL_USER="seuemail@gmail.com"
 GMAIL_APP_PASSWORD="xxxx xxxx xxxx xxxx"
 EMAIL_FROM="SGD <seuemail@gmail.com>"
 
-ACESSO A CONTA GOOGLE
-CONTA = sgdsarc@gmail.com
-PALAVRA CHAVE = xsoi lclf cfxt najt
+
 
 ```
 
@@ -159,8 +161,7 @@ npm run dev
 Acesse: **http://localhost:3000**
 
 **Credenciais do admin:**
-- E-mail: `admin@seduc.mt.gov.br`
-- Senha: `Admin@123`
+
 
 > Troque a senha do admin após o primeiro login!
 
